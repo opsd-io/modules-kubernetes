@@ -53,9 +53,14 @@ helm_modules.each do |metadata_path, data, source|
     actual_digest = "sha256:#{Digest::SHA256.file(archive).hexdigest}"
     raise "Chart digest mismatch for #{module_id}: expected #{expected_digest}, got #{actual_digest}" unless actual_digest == expected_digest
 
-    run!("helm", "lint", archive, "--values", defaults_path, "--kube-version", "1.25.0")
-    run!("helm", "template", module_id, archive, "--namespace", "argocd", "--values", defaults_path,
-         "--kube-version", "1.25.0", "--include-crds")
+    example_values = Dir.glob(File.join(module_dir, "examples", "*-values.yaml")).sort
+    profiles = [[defaults_path]] + example_values.map { |path| [defaults_path, path] }
+    profiles.each do |profile|
+      values_args = profile.flat_map { |path| ["--values", path] }
+      run!("helm", "lint", archive, *values_args, "--kube-version", "1.25.0")
+      run!("helm", "template", module_id, archive, "--namespace", "argocd", *values_args,
+           "--kube-version", "1.25.0", "--include-crds")
+    end
   end
 
   puts "Validated Helm module #{module_id} (#{chart} #{version})."
