@@ -1,0 +1,25 @@
+apiVersion: opsd.io/modules/v1alpha1
+kind: KubernetesModule
+
+metadata:
+  id: kube-prometheus-stack
+  name: kube-prometheus-stack
+  description: Kubernetes metrics collection, dashboards, and alert routing.
+
+spec:
+  layer: monitoring
+  source:
+    type: helm
+    repository: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    version: "94.3.0"
+    digest: sha256:c19e997da61d8fb408d46b576e3bab535f17ce04c04d9211a8188f068da02035
+  defaults: defaults.yaml
+  schema: schema.yaml
+  ownership:
+    type: official
+    repository: opsd-io/modules-kubernetes
+  supported_providers: [digitalocean]
+  provider_extensions: {}
+  validation:
+    mode: strict

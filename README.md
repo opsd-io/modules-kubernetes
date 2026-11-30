@@ -17,6 +17,7 @@ module-values schema. The catalog lists the available module definitions.
 | [`cert-manager`](modules/infrastructure/cert-manager/README.md) | cert-manager Helm chart and CRDs | Automates certificate issuance and renewal. Issuers, Certificates, and DNS credentials are configured separately. | DigitalOcean, AWS, Azure, GCP |
 | [`external-dns`](modules/infrastructure/external-dns/README.md) | ExternalDNS chart with a DigitalOcean webhook sidecar | Publishes DNS records for annotated Gateway API HTTPRoutes and Services. | DigitalOcean only; requires a separately created DNS token Secret. |
 | [`external-secrets`](modules/infrastructure/external-secrets/README.md) | External Secrets Operator and CRDs | Syncs configured external secret stores into Kubernetes Secrets. The chart does not create credentials or stores. | OPSd integration currently lists DigitalOcean; the Secrets Manager webhook path is experimental. |
+| [`kube-prometheus-stack`](modules/monitoring/kube-prometheus-stack/README.md) | Prometheus Operator, Prometheus, Grafana, and Alertmanager | Collects Kubernetes metrics and keeps Prometheus and Grafana data on persistent volumes. | Initial target: DigitalOcean. The chart and values use standard Kubernetes storage settings. |
 
 ## DOKS-managed Gateway API
 
