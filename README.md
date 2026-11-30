@@ -18,6 +18,8 @@ module-values schema. The catalog lists the available module definitions.
 | [`external-dns`](modules/infrastructure/external-dns/README.md) | ExternalDNS chart with a DigitalOcean webhook sidecar | Publishes DNS records for annotated Gateway API HTTPRoutes and Services. | DigitalOcean only; requires a separately created DNS token Secret. |
 | [`external-secrets`](modules/infrastructure/external-secrets/README.md) | External Secrets Operator and CRDs | Syncs configured external secret stores into Kubernetes Secrets. The chart does not create credentials or stores. | OPSd integration currently lists DigitalOcean; the Secrets Manager webhook path is experimental. |
 | [`kube-prometheus-stack`](modules/monitoring/kube-prometheus-stack/README.md) | Prometheus Operator, Prometheus, Grafana, and Alertmanager | Collects Kubernetes metrics and keeps Prometheus and Grafana data on persistent volumes. | Initial target: DigitalOcean. The chart and values use standard Kubernetes storage settings. |
+| [`loki`](modules/monitoring/loki/README.md) | Grafana Loki | Stores Kubernetes logs on a persistent volume and serves LogQL queries. | Initial target: DigitalOcean. The cluster supplies the storage class. |
+| [`alloy`](modules/monitoring/alloy/README.md) | Grafana Alloy | Collects pod logs and Kubernetes events through the Kubernetes API and sends them to Loki. | Initial target: DigitalOcean. The collector uses standard Kubernetes API permissions. |
 
 ## DOKS-managed Gateway API
 

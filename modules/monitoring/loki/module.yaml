@@ -1,0 +1,25 @@
+apiVersion: opsd.io/modules/v1alpha1
+kind: KubernetesModule
+
+metadata:
+  id: loki
+  name: Loki
+  description: Persistent storage and queries for Kubernetes logs.
+
+spec:
+  layer: monitoring
+  source:
+    type: helm
+    repository: https://grafana-community.github.io/helm-charts
+    chart: loki
+    version: "21.4.3"
+    digest: sha256:a773890d1fe0f21a46d9604745806ef48fcf190277482e30477c68b62c0c00f3
+  defaults: defaults.yaml
+  schema: schema.yaml
+  ownership:
+    type: official
+    repository: opsd-io/modules-kubernetes
+  supported_providers: [digitalocean]
+  provider_extensions: {}
+  validation:
+    mode: strict

@@ -12,3 +12,7 @@ modules:
     path: modules/infrastructure/external-secrets/module.yaml
   - id: kube-prometheus-stack
     path: modules/monitoring/kube-prometheus-stack/module.yaml
+  - id: loki
+    path: modules/monitoring/loki/module.yaml
+  - id: alloy
+    path: modules/monitoring/alloy/module.yaml

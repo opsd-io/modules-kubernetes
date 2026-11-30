@@ -1,0 +1,95 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+type: object
+additionalProperties: false
+properties:
+  deploymentMode:
+    const: Monolithic
+  loki:
+    type: object
+    additionalProperties: false
+    properties:
+      auth_enabled:
+        const: false
+      commonConfig:
+        const: {replication_factor: 1}
+      storage:
+        const: {type: filesystem}
+      schemaConfig:
+        type: object
+        additionalProperties: false
+        properties:
+          configs:
+            const:
+              - from: "2024-04-01"
+                store: tsdb
+                object_store: filesystem
+                schema: v13
+                index:
+                  prefix: loki_index_
+                  period: 24h
+      compactor:
+        const:
+          working_directory: /var/loki/compactor
+          retention_enabled: true
+          delete_request_store: filesystem
+      limits_config:
+        type: object
+        additionalProperties: false
+        properties:
+          retention_period:
+            $ref: "#/$defs/nonEmptyString"
+  singleBinary:
+    type: object
+    additionalProperties: false
+    properties:
+      replicas:
+        const: 1
+      persistence:
+        type: object
+        additionalProperties: false
+        properties:
+          enabled:
+            const: true
+          enableStatefulSetAutoDeletePVC:
+            const: false
+          size:
+            $ref: "#/$defs/nonEmptyString"
+          storageClass:
+            $ref: "#/$defs/nonEmptyString"
+      resources:
+        type: object
+        additionalProperties: false
+        properties:
+          requests:
+            $ref: "#/$defs/computeQuantities"
+          limits:
+            $ref: "#/$defs/computeQuantities"
+  read:
+    const: {replicas: 0}
+  write:
+    const: {replicas: 0}
+  backend:
+    const: {replicas: 0}
+  gateway:
+    const: {enabled: false}
+  chunksCache:
+    const: {enabled: false}
+  resultsCache:
+    const: {enabled: false}
+  lokiCanary:
+    const: {enabled: false}
+  test:
+    const: {enabled: false}
+
+$defs:
+  nonEmptyString:
+    type: string
+    minLength: 1
+  computeQuantities:
+    type: object
+    additionalProperties: false
+    properties:
+      cpu:
+        $ref: "#/$defs/nonEmptyString"
+      memory:
+        $ref: "#/$defs/nonEmptyString"
