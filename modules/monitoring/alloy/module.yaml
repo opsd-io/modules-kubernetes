@@ -1,0 +1,25 @@
+apiVersion: opsd.io/modules/v1alpha1
+kind: KubernetesModule
+
+metadata:
+  id: alloy
+  name: Grafana Alloy
+  description: Kubernetes pod and event log collection for Loki.
+
+spec:
+  layer: monitoring
+  source:
+    type: helm
+    repository: https://grafana.github.io/helm-charts
+    chart: alloy
+    version: "1.16.0"
+    digest: sha256:efb95c875245af3c73a93b50331dfcece7cd573d5f788d934748a741c9c1747a
+  defaults: defaults.yaml
+  schema: schema.yaml
+  ownership:
+    type: official
+    repository: opsd-io/modules-kubernetes
+  supported_providers: [digitalocean]
+  provider_extensions: {}
+  validation:
+    mode: strict
