@@ -1,0 +1,16 @@
+grafana:
+  admin:
+    existingSecret: grafana-operator
+  grafana.ini:
+    server:
+      root_url: https://grafana.example.com
+    security:
+      cookie_secure: true
+  route:
+    main:
+      enabled: true
+      hostnames: [grafana.example.com]
+      parentRefs:
+        - name: opsd-public-gateway
+          namespace: default
+          sectionName: https

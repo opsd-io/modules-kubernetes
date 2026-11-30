@@ -9,7 +9,7 @@ properties:
       service:
         $ref: "#/$defs/internalService"
       ingress:
-        $ref: "#/$defs/disabledIngress"
+        $ref: "#/$defs/disabledFeature"
       prometheusSpec:
         type: object
         additionalProperties: false
@@ -49,11 +49,95 @@ properties:
   grafana:
     type: object
     additionalProperties: false
+    if:
+      required: [route]
+      properties:
+        route:
+          required: [main]
+          properties:
+            main:
+              required: [enabled]
+              properties:
+                enabled:
+                  const: true
+    then:
+      required: [admin, grafana.ini]
+      properties:
+        grafana.ini:
+          required: [server, security]
+        route:
+          properties:
+            main:
+              required: [hostnames, parentRefs]
     properties:
       service:
         $ref: "#/$defs/internalService"
       ingress:
-        $ref: "#/$defs/disabledIngress"
+        $ref: "#/$defs/disabledFeature"
+      admin:
+        type: object
+        additionalProperties: false
+        required: [existingSecret]
+        properties:
+          existingSecret:
+            $ref: "#/$defs/nonEmptyString"
+          userKey:
+            const: admin-user
+          passwordKey:
+            const: admin-password
+      route:
+        type: object
+        additionalProperties: false
+        properties:
+          main:
+            type: object
+            additionalProperties: false
+            properties:
+              enabled:
+                type: boolean
+              parentRefs:
+                type: array
+                minItems: 1
+                maxItems: 1
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [name, sectionName]
+                  properties:
+                    name:
+                      $ref: "#/$defs/nonEmptyString"
+                    namespace:
+                      $ref: "#/$defs/nonEmptyString"
+                    sectionName:
+                      const: https
+              hostnames:
+                type: array
+                minItems: 1
+                maxItems: 1
+                items:
+                  type: string
+                  pattern: "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$"
+      grafana.ini:
+        type: object
+        additionalProperties: false
+        properties:
+          auth.anonymous:
+            $ref: "#/$defs/disabledFeature"
+          server:
+            type: object
+            additionalProperties: false
+            required: [root_url]
+            properties:
+              root_url:
+                type: string
+                pattern: "^https://[^/]+/?$"
+          security:
+            type: object
+            additionalProperties: false
+            required: [cookie_secure]
+            properties:
+              cookie_secure:
+                const: true
       deploymentStrategy:
         type: object
         additionalProperties: false
@@ -79,7 +163,7 @@ properties:
       service:
         $ref: "#/$defs/internalService"
       ingress:
-        $ref: "#/$defs/disabledIngress"
+        $ref: "#/$defs/disabledFeature"
       alertmanagerSpec:
         type: object
         additionalProperties: false
@@ -97,7 +181,7 @@ $defs:
     properties:
       type:
         const: ClusterIP
-  disabledIngress:
+  disabledFeature:
     type: object
     additionalProperties: false
     properties:

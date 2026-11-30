@@ -23,6 +23,12 @@ grafana:
     type: ClusterIP
   ingress:
     enabled: false
+  route:
+    main:
+      enabled: false
+  grafana.ini:
+    auth.anonymous:
+      enabled: false
   deploymentStrategy:
     type: Recreate
   resources:
