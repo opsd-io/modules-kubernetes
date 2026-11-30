@@ -10,3 +10,5 @@ modules:
     path: modules/infrastructure/external-dns/module.yaml
   - id: external-secrets
     path: modules/infrastructure/external-secrets/module.yaml
+  - id: kube-prometheus-stack
+    path: modules/monitoring/kube-prometheus-stack/module.yaml

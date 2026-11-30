@@ -1,0 +1,121 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+type: object
+additionalProperties: false
+properties:
+  prometheus:
+    type: object
+    additionalProperties: false
+    properties:
+      service:
+        $ref: "#/$defs/internalService"
+      ingress:
+        $ref: "#/$defs/disabledIngress"
+      prometheusSpec:
+        type: object
+        additionalProperties: false
+        properties:
+          retention:
+            $ref: "#/$defs/nonEmptyString"
+          retentionSize:
+            $ref: "#/$defs/nonEmptyString"
+          resources:
+            $ref: "#/$defs/computeResources"
+          storageSpec:
+            type: object
+            additionalProperties: false
+            properties:
+              volumeClaimTemplate:
+                type: object
+                additionalProperties: false
+                properties:
+                  spec:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      accessModes:
+                        const: [ReadWriteOnce]
+                      storageClassName:
+                        $ref: "#/$defs/nonEmptyString"
+                      resources:
+                        type: object
+                        additionalProperties: false
+                        properties:
+                          requests:
+                            type: object
+                            additionalProperties: false
+                            properties:
+                              storage:
+                                $ref: "#/$defs/nonEmptyString"
+  grafana:
+    type: object
+    additionalProperties: false
+    properties:
+      service:
+        $ref: "#/$defs/internalService"
+      ingress:
+        $ref: "#/$defs/disabledIngress"
+      deploymentStrategy:
+        type: object
+        additionalProperties: false
+        properties:
+          type:
+            const: Recreate
+      resources:
+        $ref: "#/$defs/computeResources"
+      persistence:
+        type: object
+        additionalProperties: false
+        properties:
+          enabled:
+            const: true
+          size:
+            $ref: "#/$defs/nonEmptyString"
+          storageClassName:
+            $ref: "#/$defs/nonEmptyString"
+  alertmanager:
+    type: object
+    additionalProperties: false
+    properties:
+      service:
+        $ref: "#/$defs/internalService"
+      ingress:
+        $ref: "#/$defs/disabledIngress"
+      alertmanagerSpec:
+        type: object
+        additionalProperties: false
+        properties:
+          resources:
+            $ref: "#/$defs/computeResources"
+
+$defs:
+  nonEmptyString:
+    type: string
+    minLength: 1
+  internalService:
+    type: object
+    additionalProperties: false
+    properties:
+      type:
+        const: ClusterIP
+  disabledIngress:
+    type: object
+    additionalProperties: false
+    properties:
+      enabled:
+        const: false
+  computeResources:
+    type: object
+    additionalProperties: false
+    properties:
+      requests:
+        $ref: "#/$defs/computeQuantities"
+      limits:
+        $ref: "#/$defs/computeQuantities"
+  computeQuantities:
+    type: object
+    additionalProperties: false
+    properties:
+      cpu:
+        $ref: "#/$defs/nonEmptyString"
+      memory:
+        $ref: "#/$defs/nonEmptyString"
