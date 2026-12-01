@@ -72,3 +72,34 @@ To render the example, append
 `--values modules/monitoring/kube-prometheus-stack/examples/grafana-public-access-values.yaml`
 to the Helm command above. The Gateway, TLS certificate, and SecretStore are
 managed by the target cluster.
+
+## Dashboards and logs
+
+The `OPSd` folder in Grafana contains two dashboards. **Kubernetes cluster**
+shows ready nodes, ready pods, and container CPU and memory by namespace.
+**Kubernetes workloads** compares desired and available deployment replicas
+and charts container restarts. Both use the chart's `prometheus` datasource.
+
+If [Loki](../loki/README.md) runs in the same namespace, add the
+[Loki values](examples/grafana-loki-values.yaml) to make its logs available in
+Grafana Explore. With [Alloy](../alloy/README.md), query pod logs and Kubernetes
+events by their job and namespace.
+
+## Alert notifications
+
+The module evaluates `OPSdNodeNotReady` and `OPSdDeploymentUnavailable`. Both
+wait ten minutes before firing. Alertmanager groups alerts internally by
+default. The optional [receiver values](examples/alertmanager-receivers-values.yaml)
+route alerts labeled `notification_scope="opsd"` to the configured email and
+Slack destinations.
+
+Set the recipient, sender, SMTP server and Slack channel for your team. Use the
+[receiver ExternalSecret](examples/alertmanager-receivers-external-secret.yaml)
+to supply the SMTP password and Slack webhook URL through a Secret mounted by
+Alertmanager. To use only one channel, remove the other receiver configuration
+and its corresponding key from the ExternalSecret. Keep credentials in the
+secret store.
+
+To confirm delivery, send a test alert with labels
+`alertname="OPSdNotificationTest"` and `notification_scope="opsd"` through
+Alertmanager's v2 alerts API. Verify receipt in each configured destination.

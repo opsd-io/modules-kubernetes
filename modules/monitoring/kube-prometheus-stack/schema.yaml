@@ -2,6 +2,16 @@ $schema: https://json-schema.org/draft/2020-12/schema
 type: object
 additionalProperties: false
 properties:
+  additionalPrometheusRulesMap:
+    type: object
+    additionalProperties:
+      type: object
+      required: [groups]
+      properties:
+        groups:
+          type: array
+          items:
+            type: object
   prometheus:
     type: object
     additionalProperties: false
@@ -70,6 +80,41 @@ properties:
             main:
               required: [hostnames, parentRefs]
     properties:
+      defaultDashboardsEnabled:
+        const: false
+      dashboardProviders:
+        type: object
+        additionalProperties:
+          type: object
+      dashboards:
+        type: object
+        additionalProperties:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            required: [json]
+            properties:
+              json:
+                $ref: "#/$defs/nonEmptyString"
+      additionalDataSources:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [name, type, uid, access, url]
+          properties:
+            name:
+              $ref: "#/$defs/nonEmptyString"
+            type:
+              const: loki
+            uid:
+              $ref: "#/$defs/nonEmptyString"
+            access:
+              const: proxy
+            url:
+              type: string
+              pattern: "^https?://"
       service:
         $ref: "#/$defs/internalService"
       ingress:
@@ -159,19 +204,89 @@ properties:
   alertmanager:
     type: object
     additionalProperties: false
+    dependentSchemas:
+      config:
+        required: [alertmanagerSpec]
+        properties:
+          alertmanagerSpec:
+            required: [secrets]
     properties:
       service:
         $ref: "#/$defs/internalService"
       ingress:
         $ref: "#/$defs/disabledFeature"
+      config:
+        type: object
+        additionalProperties: false
+        required: [route, receivers]
+        properties:
+          route:
+            type: object
+          receivers:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name:
+                  $ref: "#/$defs/nonEmptyString"
+                email_configs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/emailReceiver"
+                slack_configs:
+                  type: array
+                  items:
+                    $ref: "#/$defs/slackReceiver"
       alertmanagerSpec:
         type: object
         additionalProperties: false
         properties:
           resources:
             $ref: "#/$defs/computeResources"
+          secrets:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              $ref: "#/$defs/nonEmptyString"
 
 $defs:
+  emailReceiver:
+    type: object
+    additionalProperties: false
+    required: [to, from, smarthost, auth_username, auth_password_file, require_tls]
+    properties:
+      to:
+        $ref: "#/$defs/nonEmptyString"
+      from:
+        $ref: "#/$defs/nonEmptyString"
+      smarthost:
+        $ref: "#/$defs/nonEmptyString"
+      auth_username:
+        $ref: "#/$defs/nonEmptyString"
+      auth_password_file:
+        $ref: "#/$defs/mountedSecretFile"
+      require_tls:
+        const: true
+      send_resolved:
+        type: boolean
+  slackReceiver:
+    type: object
+    additionalProperties: false
+    required: [api_url_file, channel]
+    properties:
+      api_url_file:
+        $ref: "#/$defs/mountedSecretFile"
+      channel:
+        $ref: "#/$defs/nonEmptyString"
+      send_resolved:
+        type: boolean
+  mountedSecretFile:
+    type: string
+    pattern: "^/etc/alertmanager/secrets/[^/]+/[^/]+$"
   nonEmptyString:
     type: string
     minLength: 1
