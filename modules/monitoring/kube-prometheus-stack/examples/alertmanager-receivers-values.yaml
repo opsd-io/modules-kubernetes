@@ -1,0 +1,26 @@
+alertmanager:
+  alertmanagerSpec:
+    secrets:
+      - opsd-alertmanager-notifications
+  config:
+    route:
+      receiver: "null"
+      routes:
+        - receiver: opsd-operators
+          matchers:
+            - notification_scope="opsd"
+    receivers:
+      - name: "null"
+      - name: opsd-operators
+        email_configs:
+          - to: operators@example.com
+            from: alerts@example.com
+            smarthost: "smtp.example.com:587"
+            auth_username: alerts@example.com
+            auth_password_file: /etc/alertmanager/secrets/opsd-alertmanager-notifications/smtp-password
+            require_tls: true
+            send_resolved: true
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/opsd-alertmanager-notifications/slack-webhook-url
+            channel: "#opsd-alerts"
+            send_resolved: true
