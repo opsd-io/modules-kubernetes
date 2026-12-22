@@ -1,0 +1,7 @@
+image:
+  repository: docker.io/library/nginx
+  tag: "1.28.0-alpine"
+containerPort: 80
+servicePort: 8080
+probes:
+  readiness: /

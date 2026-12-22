@@ -1,0 +1,5 @@
+apiVersion: v2
+name: web-app
+description: Run a prebuilt container behind a stable Kubernetes Service
+type: application
+version: 0.1.0

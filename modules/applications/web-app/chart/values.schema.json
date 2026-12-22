@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "containerPort", "servicePort", "replicaCount"],
+  "definitions": {
+    "name": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+    "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "path": {"type": "string", "pattern": "^/[^ ]*$"},
+    "ref": {
+      "type": "object", "additionalProperties": false, "required": ["name", "key"],
+      "properties": {
+        "name": {"$ref": "#/definitions/name"},
+        "key": {"type": "string", "pattern": "^[-a-zA-Z0-9_.]+$", "maxLength": 253}
+      }
+    },
+    "quantities": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"cpu": {"type": "string", "minLength": 1}, "memory": {"type": "string", "minLength": 1}}
+    }
+  },
+  "properties": {
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["repository"],
+      "oneOf": [{"required": ["tag"]}, {"required": ["digest"]}],
+      "properties": {
+        "repository": {"type": "string", "pattern": "^([a-z0-9]+([.-][a-z0-9]+)*(:[0-9]+)?/)?[a-z0-9]+([._/-][a-z0-9]+)*$"},
+        "tag": {"type": "string", "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$", "not": {"const": "latest"}},
+        "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "imagePullSecrets": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/name"}},
+    "containerPort": {"$ref": "#/definitions/port"},
+    "servicePort": {"$ref": "#/definitions/port"},
+    "replicaCount": {"type": "integer", "minimum": 1},
+    "env": {
+      "type": "object", "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "string"},
+          {
+            "type": "object", "additionalProperties": false,
+            "oneOf": [{"required": ["secretKeyRef"]}, {"required": ["configMapKeyRef"]}],
+            "properties": {
+              "secretKeyRef": {"$ref": "#/definitions/ref"},
+              "configMapKeyRef": {"$ref": "#/definitions/ref"}
+            }
+          }
+        ]
+      }
+    },
+    "resources": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"requests": {"$ref": "#/definitions/quantities"}, "limits": {"$ref": "#/definitions/quantities"}}
+    },
+    "probes": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"readiness": {"$ref": "#/definitions/path"}, "liveness": {"$ref": "#/definitions/path"}}
+    },
+    "storage": {
+      "type": "object", "additionalProperties": false, "required": ["existingClaim", "mountPath"],
+      "properties": {"existingClaim": {"$ref": "#/definitions/name"}, "mountPath": {"$ref": "#/definitions/path"}}
+    },
+    "route": {
+      "type": "object", "additionalProperties": false, "required": ["gateway", "namespace", "hostname"],
+      "properties": {
+        "gateway": {"$ref": "#/definitions/name"}, "namespace": {"$ref": "#/definitions/name"},
+        "hostname": {"type": "string", "maxLength": 253, "pattern": "^([a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?[.])+[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"}
+      }
+    }
+  }
+}
