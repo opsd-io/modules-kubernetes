@@ -20,6 +20,12 @@ module-values schema. The catalog lists the available module definitions.
 | [`kube-prometheus-stack`](modules/monitoring/kube-prometheus-stack/README.md) | Prometheus Operator, Prometheus, Grafana, and Alertmanager | Collects Kubernetes metrics and keeps Prometheus and Grafana data on persistent volumes. | Initial target: DigitalOcean. The chart and values use standard Kubernetes storage settings. |
 | [`loki`](modules/monitoring/loki/README.md) | Grafana Loki | Stores Kubernetes logs on a persistent volume and serves LogQL queries. | Initial target: DigitalOcean. The cluster supplies the storage class. |
 | [`alloy`](modules/monitoring/alloy/README.md) | Grafana Alloy | Collects pod logs and Kubernetes events through the Kubernetes API and sends them to Loki. | Initial target: DigitalOcean. The collector uses standard Kubernetes API permissions. |
+| [`web-app`](modules/applications/web-app/README.md) | Bundled Helm chart | Runs a prebuilt image with a Service, optional HTTPS route and existing configuration references. | Standard Kubernetes resources. HTTPS requires Gateway API. |
+
+The web-app chart ships as source in this repository. It is listed under
+`bundled_charts` in the catalog. Its version comes from Chart.yaml. OPSd
+pins the source revision and chart tree digest without a separate Helm
+registry. Check it offline with `ruby scripts/validate-web-app.rb`.
 
 ## DOKS-managed Gateway API
 

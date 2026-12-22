@@ -16,3 +16,8 @@ modules:
     path: modules/monitoring/loki/module.yaml
   - id: alloy
     path: modules/monitoring/alloy/module.yaml
+
+# Source charts are pinned by the same Git revision as the catalog.
+bundled_charts:
+  - id: web-app
+    path: modules/applications/web-app/chart

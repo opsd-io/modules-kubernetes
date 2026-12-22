@@ -1,0 +1,82 @@
+{{- if not (regexMatch "^[a-z][a-z0-9-]*$" .Release.Name) }}
+{{- fail "The release name must start with a letter and contain only lowercase letters, digits and hyphens" }}
+{{- end }}
+{{- if and .Values.storage (ne (int .Values.replicaCount) 1) }}
+{{- fail "Use a single replica with an existing volume" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name | quote }}
+  namespace: {{ .Release.Namespace | quote }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  {{- if .Values.storage }}
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      opsd.io/workload: {{ .Release.Name | quote }}
+  template:
+    metadata:
+      labels:
+        opsd.io/workload: {{ .Release.Name | quote }}
+        app.kubernetes.io/name: {{ .Release.Name | quote }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+      {{- with .Values.storage }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .existingClaim | quote }}
+      {{- end }}
+      containers:
+        - name: app
+          {{- with .Values.image }}
+          image: "{{ .repository }}{{ if .digest }}@{{ .digest }}{{ else }}:{{ .tag }}{{ end }}"
+          {{- end }}
+          ports:
+            - name: app
+              containerPort: {{ .Values.containerPort }}
+          {{- with .Values.env }}
+          env:
+            {{- range $name, $value := . }}
+            - name: {{ $name | quote }}
+              {{- if kindIs "string" $value }}
+              value: {{ $value | quote }}
+              {{- else }}
+              valueFrom: {{ $value | toJson }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources: {{ . | toJson }}
+          {{- end }}
+          {{- with .Values.storage }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ .mountPath | quote }}
+              subPath: data
+          {{- end }}
+          readinessProbe:
+            {{- with .Values.probes.readiness }}
+            httpGet:
+              path: {{ . | quote }}
+              port: app
+            {{- else }}
+            tcpSocket:
+              port: app
+            {{- end }}
+          {{- with .Values.probes.liveness }}
+          livenessProbe:
+            httpGet:
+              path: {{ . | quote }}
+              port: app
+          {{- end }}

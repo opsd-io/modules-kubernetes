@@ -1,0 +1,9 @@
+# Set image.repository, exactly one of image.tag or image.digest, and containerPort.
+image: {}
+replicaCount: 1
+servicePort: 80
+imagePullSecrets: []
+env: {}
+resources: {}
+# TCP readiness is the default. Set an HTTP path to check the application.
+probes: {}
