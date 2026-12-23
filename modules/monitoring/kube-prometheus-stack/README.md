@@ -1,3 +1,5 @@
+<img src="https://opsd.io/favicon.svg" width="16" height="18" alt=""> [OPSd](https://opsd.io/) / [Kubernetes modules](../../../README.md)
+
 # kube-prometheus-stack
 
 This module packages the upstream chart for Prometheus Operator, Prometheus,

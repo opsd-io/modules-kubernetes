@@ -1,3 +1,5 @@
+<img src="https://opsd.io/favicon.svg" width="16" height="18" alt=""> [OPSd](https://opsd.io/) / [Kubernetes modules](../../../README.md)
+
 # cert-manager
 
 Installs cert-manager and its CRDs for Kubernetes certificate automation.
