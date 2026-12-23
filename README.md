@@ -1,17 +1,31 @@
-# modules-kubernetes
+<a href="https://opsd.io/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://opsd.io/logo_white.svg">
+    <img src="https://opsd.io/logo_dark.svg" alt="OPSd" width="136" height="44">
+  </picture>
+</a>
 
-The Helm charts referenced here can be installed through OPSd or directly
-with Helm. This repository's module metadata, defaults, and schemas define an
-OPSd contract; Helm itself does not read `module.yaml`. Provider-specific
-integrations and defaults are identified per module.
+# Kubernetes modules
 
-Module definitions live under `modules/<layer>/<module-id>/`. Each records an
-upstream chart source and version, an archive digest, OPSd defaults and a
-module-values schema. The catalog lists the available module definitions.
+Choose the platform services that run alongside your application. OPSd
+reads chart versions, digests, defaults and schemas from the catalog.
+For a direct Helm deployment, supply the chart and values yourself.
+Helm does not interpret `module.yaml`.
+
+[Explore the CLI](https://github.com/opsd-io/opsd-cli) · [Check cloud support](https://opsd.io/docs/digitalocean/cloud-providers#capabilities) · [Preview a web app](modules/applications/web-app/README.md)
+
+**Cloud support.** The CLI provisions infrastructure on DigitalOcean.
+The compatibility notes below describe where each Kubernetes chart can run.
+A compatible chart does not imply that OPSd can provision the underlying cloud.
+
+**Application preview.** The `web-app` chart is available in this checkout.
+It is absent from modules-kubernetes v1.1.0, and OPSd CLI v0.5.1 does not
+include `opsd init application`. For a local preview, [render the chart with Helm](modules/applications/web-app/README.md)
+or use [compatible source revisions](https://github.com/opsd-io/opsd-cli/tree/main/examples/applications).
 
 ## Component catalog
 
-| Module | What it installs | What it does | OPSd provider scope and notes |
+| Module | What it installs | What it does | Chart compatibility and requirements |
 | --- | --- | --- | --- |
 | [`argocd`](modules/bootstrap/argocd/README.md) | Upstream Argo CD Helm chart | Provides the cluster's GitOps control plane. Defaults keep its service internal and disable ingress. | DigitalOcean, AWS, Azure, GCP |
 | [`cert-manager`](modules/infrastructure/cert-manager/README.md) | cert-manager Helm chart and CRDs | Automates certificate issuance and renewal. Issuers, Certificates, and DNS credentials are configured separately. | DigitalOcean, AWS, Azure, GCP |
@@ -43,9 +57,14 @@ and [Gateway API feature notes](https://docs.digitalocean.com/products/kubernete
 
 OPSd reads the module metadata, applies the module defaults, resolves the
 versioned chart source, and records its digest in `opsd.lock.yaml`. OPSd also
-adds manifest-derived settings for supported components. The CLI is optional:
-to use a chart directly, read its module README, then install the upstream
-chart with the pinned source and OPSd defaults plus your own values file:
+adds manifest-derived settings for supported components.
+
+For the bundled application chart, follow the
+[local chart instructions](modules/applications/web-app/README.md).
+
+For an upstream chart, read its module README and combine the pinned source
+and defaults with your own values. The following command installs or updates
+the release in your current Kubernetes context.
 
 ```sh
 helm upgrade --install <release> <chart> \

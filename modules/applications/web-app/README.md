@@ -1,4 +1,10 @@
+<img src="https://opsd.io/favicon.svg" width="16" height="18" alt=""> [OPSd](https://opsd.io/) / [Kubernetes modules](../../../README.md)
+
 # Web application
+
+For a local preview, use Helm from this checkout. For CLI integration,
+check that `opsd init --help` lists `opsd init application` and select a
+[compatible module revision](../../../README.md#kubernetes-modules).
 
 Run a prebuilt image with a Deployment and a ClusterIP Service. The release
 name identifies the workload and stays stable across image changes. Use a

@@ -1,3 +1,5 @@
+<img src="https://opsd.io/favicon.svg" width="16" height="18" alt=""> [OPSd](https://opsd.io/) / [Kubernetes modules](../../../README.md)
+
 # External Secrets Operator
 
 Installs External Secrets Operator (ESO) and its CRDs. Install it once per

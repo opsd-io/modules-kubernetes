@@ -1,3 +1,5 @@
+<img src="https://opsd.io/favicon.svg" width="16" height="18" alt=""> [OPSd](https://opsd.io/) / [Kubernetes modules](../../../README.md)
+
 # Grafana Alloy
 
 Alloy streams pod logs and Kubernetes events through the Kubernetes API and

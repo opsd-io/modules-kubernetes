@@ -1,3 +1,5 @@
+<img src="https://opsd.io/favicon.svg" width="16" height="18" alt=""> [OPSd](https://opsd.io/) / [Kubernetes modules](../../../README.md)
+
 # Argo CD
 
 Installs the upstream Argo CD Helm chart as the initial GitOps control plane
