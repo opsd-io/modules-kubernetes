@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/opsd-io/modules-kubernetes/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+
+### Features
+
+* **modules:** add a reusable Helm chart for application images ([#16](https://github.com/opsd-io/modules-kubernetes/issues/16)) ([2eb2a62](https://github.com/opsd-io/modules-kubernetes/commit/2eb2a6252fcd80424157ff765a802eeae08d0a25))
+
 ## [1.1.0](https://github.com/opsd-io/modules-kubernetes/compare/v1.0.0...v1.1.0) (2026-12-01)
 
 
